@@ -1,0 +1,31 @@
+name: Test formula
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Check out this tap with stable Homebrew
+        id: brew
+        uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
+        with:
+          stable: true
+          brew-gh-api-token: ""
+      - name: Install and test on Apple Silicon
+        env:
+          FORMULA: ${{ steps.brew.outputs.tap-name }}/bitwig-agent
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          test "$(uname -m)" = arm64
+          brew fetch --build-from-source "$FORMULA"
+          HOMEBREW_FORMULA_BUILD_NETWORK=deny PIP_NO_INDEX=1 brew install --build-from-source "$FORMULA"
+          brew test "$FORMULA"
