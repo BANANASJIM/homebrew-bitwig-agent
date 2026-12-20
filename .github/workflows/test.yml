@@ -29,3 +29,23 @@ jobs:
           brew fetch --build-from-source "$FORMULA"
           HOMEBREW_FORMULA_BUILD_NETWORK=deny PIP_NO_INDEX=1 brew install --build-from-source "$FORMULA"
           brew test "$FORMULA"
+      - name: Check the installer and a repeat run with a temporary home
+        working-directory: ${{ steps.brew.outputs.repository-path }}
+        env:
+          FORMULA: ${{ steps.brew.outputs.tap-name }}/bitwig-agent
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          prefix="$(brew --prefix --installed "$FORMULA")"
+          "$prefix/libexec/bin/python" -IB tests/test_install.py
+          sandbox="$(mktemp -d "$RUNNER_TEMP/installer test.XXXXXXXX")"
+          export HOME="$sandbox" XDG_CONFIG_HOME="$sandbox/.config"
+          env -u HOMEBREW_PREFIX PATH=/usr/bin:/bin:/usr/sbin:/sbin ./Install.command --check
+          target="$HOME/Documents/Bitwig Studio/Extensions/BitwigAgent.bwextension"
+          test ! -e "$target"
+          /bin/bash Install.command
+          cmp "$prefix/share/bitwig-agent/BitwigAgent.bwextension" "$target"
+          ./Install.command | tee "$sandbox/repeat.log"
+          grep -F "Already installed: $target" "$sandbox/repeat.log"
+          grep -F 'status --detail=full' "$sandbox/repeat.log"
+          grep -F '"mcpServers"' "$sandbox/repeat.log"

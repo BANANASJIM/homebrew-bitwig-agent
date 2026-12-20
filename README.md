@@ -4,9 +4,19 @@ Install [Bitwig Agent](https://github.com/BANANASJIM/bitwig-agent) on an Apple S
 
 Bitwig Agent is an independent community project. Bitwig does not sponsor or endorse it. This tap is maintained by the project.
 
-## Install
+## Quick install
 
 Use [Homebrew](https://brew.sh/) on **macOS 14 or later**. Homebrew installs Python 3.13 as a dependency. Private features target **Bitwig Studio 6.1.10** on macOS with best-effort support.
+
+1. [Download the tap ZIP](https://github.com/BANANASJIM/homebrew-bitwig-agent/archive/refs/heads/main.zip) and extract it. Review [Install.command](Install.command) and the [formula](Formula/bitwig-agent.rb).
+2. Double-click **Install.command** in Finder if macOS allows it. From a local checkout you can also run `/bin/bash Install.command` in Terminal. The optional `--check` flag only checks the platform, account and Homebrew executable.
+3. Restart Bitwig. The first time, open **Settings → Controllers → Add controller → Bitwig Agent → Local API bridge**. Open a disposable project and run the status command printed by the installer. For MCP, paste the printed JSON into your client.
+
+The script uses [Homebrew’s fully qualified install command](https://docs.brew.sh/Tap-Trust) to trust this formula, install or update Bitwig Agent and copy the matching controller into your Bitwig Extensions folder. It checks the copy and leaves your MCP settings unchanged. Run it again after upgrades. It stops if the existing controller is newer, unrecognized or a different build of the same version.
+
+This script is unsigned. If [macOS blocks it](https://support.apple.com/en-us/102445) or the file does not open, keep your security settings and use the manual steps below.
+
+## Manual install
 
 Review the [formula](Formula/bitwig-agent.rb) first. Using its full name grants [trust](https://docs.brew.sh/Tap-Trust) to this formula only.
 
