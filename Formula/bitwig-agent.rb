@@ -3,9 +3,9 @@ class BitwigAgent < Formula
 
   desc "Control Bitwig Studio from the command line or an MCP client"
   homepage "https://github.com/BANANASJIM/bitwig-agent"
-  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.8.0/bitwig_agent-0.8.0-py3-none-any.whl", using: :nounzip
-  version "0.8.0"
-  sha256 "4f9e03810049406bae419eebaf44e83ed7076fe0ec7971b34d66ff5d95274eee"
+  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.9.0/bitwig_agent-0.9.0-py3-none-any.whl", using: :nounzip
+  version "0.9.0"
+  sha256 "3bb6525cf8d800cad3151187172a11286b69d66003677a9af00a9dea98a26cc1"
   license "MIT"
 
   depends_on "python@3.13"
@@ -13,8 +13,8 @@ class BitwigAgent < Formula
   depends_on macos: :sonoma
 
   resource "controller" do
-    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.8.0/BitwigAgent.bwextension", using: :nounzip
-    sha256 "9f05ea0b86d4536f54f5f8ef5395435f9f8e8dd659026b750f5f989e3437aaf4"
+    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.9.0/BitwigAgent.bwextension", using: :nounzip
+    sha256 "edd4b8443f353ee1ace9c2434b27038394c3b2feb2a7a0d22610ea0aaee8ecd9"
   end
 
   resource "annotated_types" do
