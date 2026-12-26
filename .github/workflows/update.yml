@@ -1,0 +1,270 @@
+name: Update formula from release
+
+on:
+  repository_dispatch:
+    types: [bitwig-agent-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream vX.Y.Z release tag (leave empty for the latest published release)
+        required: false
+        default: ""
+      dry_run:
+        description: Build and test the generated formula without committing to main
+        required: true
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions: {}
+
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check upstream release version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      needs_build: ${{ steps.resolve.outputs.needs_build }}
+      should_push: ${{ steps.resolve.outputs.should_push }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare Formula/bitwig-agent.rb with upstream releases
+        id: resolve
+        env:
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+
+          UPSTREAM = "BANANASJIM/bitwig-agent"
+          TAG_RE = re.compile(r"^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+
+          def semver(version: str) -> tuple[int, int, int]:
+              a, b, c = version.split(".")
+              return (int(a), int(b), int(c))
+
+          def has_required_assets(release: dict, version: str) -> bool:
+              names = {asset["name"] for asset in release.get("assets", [])}
+              return {
+                  f"bitwig_agent-{version}-py3-none-any.whl",
+                  f"bitwig_agent-{version}.tar.gz",
+                  "BitwigAgent.bwextension",
+                  "SHA256SUMS",
+              } <= names
+
+          formula_text = Path("Formula/bitwig-agent.rb").read_text(encoding="utf-8")
+          match = re.search(r'^\s*version\s+"([^"]+)"', formula_text, re.MULTILINE)
+          if match is None:
+              raise SystemExit("Could not parse current version from Formula/bitwig-agent.rb")
+          current = match.group(1)
+
+          event_name = os.environ["EVENT_NAME"]
+          dry_run = os.environ.get("DRY_RUN", "").lower() == "true"
+          requested = (os.environ.get("INPUT_TAG") or os.environ.get("DISPATCH_TAG") or "").strip()
+
+          if requested:
+              if not TAG_RE.fullmatch(requested):
+                  raise SystemExit(f"Invalid release tag: {requested!r}")
+              release = json.loads(subprocess.check_output([
+                  "gh", "api", f"repos/{UPSTREAM}/releases/tags/{requested}",
+              ], text=True))
+              if release.get("draft"):
+                  raise SystemExit(f"Release {requested} is still a draft")
+              target_tag = release["tag_name"]
+              target_version = target_tag.removeprefix("v")
+              if not has_required_assets(release, target_version):
+                  raise SystemExit(f"Release {target_tag} does not have all required assets")
+          else:
+              releases = json.loads(subprocess.check_output([
+                  "gh", "api", f"repos/{UPSTREAM}/releases?per_page=20",
+              ], text=True))
+              candidates = []
+              for rel in releases:
+                  if rel.get("draft"):
+                      continue
+                  tag = rel.get("tag_name", "")
+                  if not TAG_RE.fullmatch(tag):
+                      continue
+                  ver = tag.removeprefix("v")
+                  if has_required_assets(rel, ver):
+                      candidates.append((semver(ver), tag, ver))
+              if not candidates:
+                  raise SystemExit("No published upstream release with complete assets found")
+              candidates.sort()
+              _, target_tag, target_version = candidates[-1]
+
+          if event_name == "schedule":
+              needs_update = semver(target_version) > semver(current)
+          elif event_name == "repository_dispatch":
+              needs_update = semver(target_version) > semver(current)
+          else:
+              needs_update = target_version != current and (bool(requested) or semver(target_version) > semver(current))
+
+          needs_build = needs_update or dry_run
+          should_push = needs_update and not dry_run
+
+          print(f"current={current} target={target_version} ({target_tag}) needs_build={needs_build} should_push={should_push}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"tag={target_tag}\n")
+              out.write(f"version={target_version}\n")
+              out.write(f"needs_build={'true' if needs_build else 'false'}\n")
+              out.write(f"should_push={'true' if should_push else 'false'}\n")
+          PY
+
+  build-and-test:
+    name: Generate and test formula on Apple Silicon
+    needs: check
+    if: needs.check.outputs.needs_build == 'true'
+    runs-on: macos-15
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out this tap with stable Homebrew
+        id: brew
+        uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
+        with:
+          stable: true
+          brew-gh-api-token: ""
+      - name: Check out upstream bitwig-agent at release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BANANASJIM/bitwig-agent
+          ref: ${{ needs.check.outputs.tag }}
+          path: upstream
+          persist-credentials: false
+      - name: Resolve Apple Silicon wheels and render Formula/bitwig-agent.rb
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          RELEASE_TAG: ${{ needs.check.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.check.outputs.version }}
+          TAP_DIR: ${{ steps.brew.outputs.repository-path }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          brew list --versions python@3.13 >/dev/null 2>&1 || brew install python@3.13
+          py="$(brew --prefix python@3.13)/bin/python3.13"
+
+          work="$RUNNER_TEMP/release-work"
+          out="$RUNNER_TEMP/formula-out"
+          rm -rf "$work" "$out"
+          mkdir -p "$work" "$out"
+
+          gh release download "$RELEASE_TAG" --repo BANANASJIM/bitwig-agent --dir "$work" \
+            --pattern "bitwig_agent-${RELEASE_VERSION}-py3-none-any.whl" \
+            --pattern "BitwigAgent.bwextension" \
+            --pattern "SHA256SUMS"
+          wheel="$work/bitwig_agent-${RELEASE_VERSION}-py3-none-any.whl"
+          "$py" -I -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: \
+            --report "$work/report.json" "${wheel}[audio,analysis]"
+
+          PYTHONPATH="$PWD/upstream/scripts" "$py" upstream/scripts/homebrew.py --lock-from "$work" > "$out/wheels.json"
+          PYTHONPATH="$PWD/upstream/scripts" "$py" - "$out/wheels.json" > "$out/bitwig-agent.rb" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+
+          import homebrew
+
+          pins = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print(homebrew.render(pins), end="")
+          PY
+          cp "$out/bitwig-agent.rb" "$TAP_DIR/Formula/bitwig-agent.rb"
+      - name: Install and test generated formula on Apple Silicon
+        env:
+          FORMULA: ${{ steps.brew.outputs.tap-name }}/bitwig-agent
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_FROM_API: "1"
+          RELEASE_VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          brew fetch --build-from-source "$FORMULA"
+          HOMEBREW_FORMULA_BUILD_NETWORK=deny PIP_NO_INDEX=1 brew install --build-from-source "$FORMULA"
+          brew test "$FORMULA"
+          prefix="$(brew --prefix --installed "$FORMULA")"
+          "$prefix/libexec/bin/python" -I upstream/scripts/smoke-package.py --expected-version "$RELEASE_VERSION"
+      - name: Check Install.command and repeat run in a temporary home
+        working-directory: ${{ steps.brew.outputs.repository-path }}
+        env:
+          FORMULA: ${{ steps.brew.outputs.tap-name }}/bitwig-agent
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          prefix="$(brew --prefix --installed "$FORMULA")"
+          "$prefix/libexec/bin/python" -IB tests/test_install.py
+          sandbox="$(mktemp -d "$RUNNER_TEMP/installer test.XXXXXXXX")"
+          export HOME="$sandbox" XDG_CONFIG_HOME="$sandbox/.config"
+          env -u HOMEBREW_PREFIX PATH=/usr/bin:/bin:/usr/sbin:/sbin ./Install.command --check
+          target="$HOME/Documents/Bitwig Studio/Extensions/BitwigAgent.bwextension"
+          test ! -e "$target"
+          /bin/bash Install.command
+          cmp "$prefix/share/bitwig-agent/BitwigAgent.bwextension" "$target"
+          ./Install.command | tee "$sandbox/repeat.log"
+          grep -F "Already installed: $target" "$sandbox/repeat.log"
+          grep -F 'status --detail=full' "$sandbox/repeat.log"
+          grep -F '"mcpServers"' "$sandbox/repeat.log"
+      - name: Upload verified formula
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-formula
+          path: ${{ runner.temp }}/formula-out/bitwig-agent.rb
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Commit verified formula to main
+    needs: [check, build-and-test]
+    if: needs.check.outputs.should_push == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-formula
+          path: verified
+      - name: Commit and push Formula/bitwig-agent.rb
+        env:
+          RELEASE_TAG: ${{ needs.check.outputs.tag }}
+          RELEASE_VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          set -euo pipefail
+          cp verified/bitwig-agent.rb Formula/bitwig-agent.rb
+          if git diff --quiet -- Formula/bitwig-agent.rb; then
+            echo "Formula/bitwig-agent.rb is already up to date for $RELEASE_VERSION."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/bitwig-agent.rb
+          git commit -m "Update bitwig-agent formula to $RELEASE_VERSION"
+          git push origin HEAD:main
+          {
+            echo "## Updated Formula/bitwig-agent.rb to $RELEASE_VERSION"
+            echo "Generated from upstream release [$RELEASE_TAG](https://github.com/BANANASJIM/bitwig-agent/releases/tag/$RELEASE_TAG) and verified on Apple Silicon before pushing."
+          } >> "$GITHUB_STEP_SUMMARY"
