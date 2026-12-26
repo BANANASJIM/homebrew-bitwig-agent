@@ -3,9 +3,9 @@ class BitwigAgent < Formula
 
   desc "Control Bitwig Studio from the command line or an MCP client"
   homepage "https://github.com/BANANASJIM/bitwig-agent"
-  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.1/bitwig_agent-0.10.1-py3-none-any.whl", using: :nounzip
-  version "0.10.1"
-  sha256 "4f9034d440da0b82e17371360c2ea95ad2459c243132fe02320fbba8d0fdf913"
+  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.2/bitwig_agent-0.10.2-py3-none-any.whl", using: :nounzip
+  version "0.10.2"
+  sha256 "3360f799766947f238871b668db37b1657e15e4caf9556b3ea43a1c3790afab5"
   license "MIT"
 
   depends_on "python@3.13"
@@ -13,8 +13,8 @@ class BitwigAgent < Formula
   depends_on macos: :sonoma
 
   resource "controller" do
-    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.1/BitwigAgent.bwextension", using: :nounzip
-    sha256 "d22aa269cb918f082d53fc3e5b4f48723b72d04df3024eab86fa132c06b947ca"
+    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.2/BitwigAgent.bwextension", using: :nounzip
+    sha256 "19746122c8e42e67cd8680418439018ffae9aa4a54af9c0c91a3ec6891030b20"
   end
 
   resource "annotated_types" do
@@ -43,8 +43,8 @@ class BitwigAgent < Formula
   end
 
   resource "chardet" do
-    url "https://files.pythonhosted.org/packages/9d/be/222e5628af10d6b80750ccdda7f6d2610646dddb082c37947623d5e55bf7/chardet-7.7.0-cp313-cp313-macosx_11_0_arm64.whl", using: :nounzip
-    sha256 "e8c718e6961981fe1685e1243742f326ac553f0fa0dfd0c6d3d17dd4f92cd3ff"
+    url "https://files.pythonhosted.org/packages/bd/d6/05ff4f0d03c685cad2800279e51e664b8b53b05d97d1d8d0c9bc8891904b/chardet-7.8.0-cp313-cp313-macosx_11_0_arm64.whl", using: :nounzip
+    sha256 "c131e7fef56d8dd5706c01a1e3dc7d261233386ea775521bfb7080ff9b874210"
   end
 
   resource "charset_normalizer" do
@@ -88,13 +88,13 @@ class BitwigAgent < Formula
   end
 
   resource "httpcore2" do
-    url "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl", using: :nounzip
-    sha256 "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+    url "https://files.pythonhosted.org/packages/83/18/be7c49a7aa79290e42d8458b6d011d6f10f08f5d2f610fe9a35ed973cf60/httpcore2-2.18.2-py3-none-any.whl", using: :nounzip
+    sha256 "cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9"
   end
 
   resource "httpx2" do
-    url "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl", using: :nounzip
-    sha256 "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+    url "https://files.pythonhosted.org/packages/89/cf/47238c5b6763fb4467dd13e2b5a2c17b95bf96838280421a8f9818655c9b/httpx2-2.18.2-py3-none-any.whl", using: :nounzip
+    sha256 "fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9"
   end
 
   resource "idna" do
@@ -133,13 +133,13 @@ class BitwigAgent < Formula
   end
 
   resource "mcp" do
-    url "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl", using: :nounzip
-    sha256 "17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875"
+    url "https://files.pythonhosted.org/packages/d5/76/065b985741857b145f8b3bec92548f39ae1781d52f58e21c583c5a34ca46/mcp-2.4.1-py3-none-any.whl", using: :nounzip
+    sha256 "172d0b4eca9ec477363d66482792d4f94fffed40d63983403bf4ed9d179f0681"
   end
 
   resource "mcp_types" do
-    url "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl", using: :nounzip
-    sha256 "d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d"
+    url "https://files.pythonhosted.org/packages/ed/d4/f2a4bf200fc0511a73e198e621ff197f4a851df90f4b9bc1d4afa5beb6ae/mcp_types-2.4.1-py3-none-any.whl", using: :nounzip
+    sha256 "7de6ba58ee5448a5609e7b78781c84bea90d6dbf624eaee0f62ff1adc8be8f3a"
   end
 
   resource "mido" do
@@ -153,8 +153,8 @@ class BitwigAgent < Formula
   end
 
   resource "music21" do
-    url "https://files.pythonhosted.org/packages/be/a3/4948b2326e5957d54e3a754ee66d23d44126996986bb31eb47e22d06df9b/music21-10.5.2-py3-none-any.whl", using: :nounzip
-    sha256 "dba8696eafab709a244b6f18c64399edcccf4e96ddd1e0e4de7eff0a291c2dec"
+    url "https://files.pythonhosted.org/packages/f6/3a/8b762bb3172034ee83a9974b35dad632943d30a7ac0d6e27bb31155fefb2/music21-10.5.3-py3-none-any.whl", using: :nounzip
+    sha256 "55463b646957139b92970178276dc9d9658f279ac802dc4a0f48d913c682ffcf"
   end
 
   resource "numpy" do
@@ -223,8 +223,8 @@ class BitwigAgent < Formula
   end
 
   resource "rpds_py" do
-    url "https://files.pythonhosted.org/packages/57/71/a097d6552f837500fc36e6b23d09cfb9890c3cc47531f9ca64e149799615/rpds_py-2026.9.1-cp313-cp313-macosx_11_0_arm64.whl", using: :nounzip
-    sha256 "eba5d173f7d5708b22a93815017a4611873ed54db9f268077c0dd1ed99cfc858"
+    url "https://files.pythonhosted.org/packages/a7/db/11931315c30431b1371761808358e77620365b7906f3cd804ce7586ee596/rpds_py-2026.12.2-cp313-cp313-macosx_11_0_arm64.whl", using: :nounzip
+    sha256 "e3ed3e61f29b8f22d91e800cf27b775dfe6069462a86bb5a4121c8ff0a6ee751"
   end
 
   resource "scipy" do
@@ -238,8 +238,8 @@ class BitwigAgent < Formula
   end
 
   resource "sse_starlette" do
-    url "https://files.pythonhosted.org/packages/35/a0/be6debe162562af0b4cfbe5eaf75b153bd506d10bb7027ee5f559718b5aa/sse_starlette-4.0.1-py3-none-any.whl", using: :nounzip
-    sha256 "6541e721b83e15231fff916d9880249e60a857076ef4366e0006b379584074c5"
+    url "https://files.pythonhosted.org/packages/ef/a7/23048865d42f11e6123915fa829dfe96c15aac737e930827161bf61a9561/sse_starlette-4.0.2-py3-none-any.whl", using: :nounzip
+    sha256 "e35ab25d2e5331e7e3bdb86dff5b962561445e599f0e3877bc63721dd5d8b0d3"
   end
 
   resource "starlette" do
