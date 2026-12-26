@@ -70,4 +70,4 @@ Repeat the [controller copy and connection check](#connect-to-bitwig) after each
 
 ## Contribute
 
-[Report a packaging issue](https://github.com/BANANASJIM/homebrew-bitwig-agent/issues) or see the [Bitwig Agent contribution guide](https://github.com/BANANASJIM/bitwig-agent/blob/main/CONTRIBUTING.md). Generate updates from the [upstream release assets and wheel pins](https://github.com/BANANASJIM/bitwig-agent/tree/main/packaging/homebrew). The [MIT license](LICENSE) covers the tap.
+[Report a packaging issue](https://github.com/BANANASJIM/homebrew-bitwig-agent/issues) or see the [Bitwig Agent contribution guide](https://github.com/BANANASJIM/bitwig-agent/blob/main/CONTRIBUTING.md). [`.github/workflows/update.yml`](.github/workflows/update.yml) refreshes, tests on Apple Silicon and commits `Formula/bitwig-agent.rb` automatically from published [upstream releases](https://github.com/BANANASJIM/bitwig-agent/releases). The [MIT license](LICENSE) covers the tap.
