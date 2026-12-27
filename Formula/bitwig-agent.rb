@@ -3,9 +3,9 @@ class BitwigAgent < Formula
 
   desc "Control Bitwig Studio from the command line or an MCP client"
   homepage "https://github.com/BANANASJIM/bitwig-agent"
-  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.2/bitwig_agent-0.10.2-py3-none-any.whl", using: :nounzip
-  version "0.10.2"
-  sha256 "3360f799766947f238871b668db37b1657e15e4caf9556b3ea43a1c3790afab5"
+  url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.3/bitwig_agent-0.10.3-py3-none-any.whl", using: :nounzip
+  version "0.10.3"
+  sha256 "ff8912803f51474650ecc8645beaf0e07de2d0b683386c88fcea9a3891e717b1"
   license "MIT"
 
   depends_on "python@3.13"
@@ -13,8 +13,8 @@ class BitwigAgent < Formula
   depends_on macos: :sonoma
 
   resource "controller" do
-    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.2/BitwigAgent.bwextension", using: :nounzip
-    sha256 "19746122c8e42e67cd8680418439018ffae9aa4a54af9c0c91a3ec6891030b20"
+    url "https://github.com/BANANASJIM/bitwig-agent/releases/download/v0.10.3/BitwigAgent.bwextension", using: :nounzip
+    sha256 "a49e1e0a9c3d7c82c4e1322637ba59ff7d2e8ca582a05e97e5a84eb1acf1e185"
   end
 
   resource "annotated_types" do
@@ -238,8 +238,8 @@ class BitwigAgent < Formula
   end
 
   resource "sse_starlette" do
-    url "https://files.pythonhosted.org/packages/ef/a7/23048865d42f11e6123915fa829dfe96c15aac737e930827161bf61a9561/sse_starlette-4.0.2-py3-none-any.whl", using: :nounzip
-    sha256 "e35ab25d2e5331e7e3bdb86dff5b962561445e599f0e3877bc63721dd5d8b0d3"
+    url "https://files.pythonhosted.org/packages/5d/79/8c3013eaa33ebb0b9fb4c809f62863347e996eba5028f45548ae925dc5ab/sse_starlette-4.0.3-py3-none-any.whl", using: :nounzip
+    sha256 "bc6cd3ba338313a10e4c44329e4ae1382d95e86bc6ea1349db3c390eef033384"
   end
 
   resource "starlette" do
